@@ -1,5 +1,7 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useJournal } from '../context/JournalContext';
 import { MOOD_META } from '../theme/theme';
 import { JournalEntry } from '../types/journal';
@@ -29,6 +31,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
     getHabitLabel,
   } = useJournal();
 
+  const isDark = settings.themeMode === 'dark';
   const hour = new Date().getHours();
   const greeting =
     hour < 12
@@ -46,16 +49,28 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
       ? Math.round((report.avgMood7d - report.avgMoodPrev7d) * 10) / 10
       : null;
 
+  const heroGradient: [string, string, string] = isDark
+    ? ['#1D1B4B', '#171F3A', '#131A2A']
+    : ['#EEF0FF', '#E9F4FF', '#FFFFFF'];
+
+  const monthlyGradient: [string, string] = isDark
+    ? ['#31256A', '#173753']
+    : ['#6355F5', '#0284C7'];
+
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.background }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Header & Streak */}
+      {/* Top Brand & Greeting Header */}
       <View style={styles.headerRow}>
-        <View>
-          <Text style={[styles.greeting, { color: theme.text }]}>{greeting} 👋</Text>
+        <View style={{ flex: 1 }}>
+          <View style={styles.brandRow}>
+            <View style={[styles.brandDot, { backgroundColor: theme.primary }]} />
+            <Text style={[styles.brandName, { color: theme.primary }]}>PULSEJOURNAL</Text>
+          </View>
+          <Text style={[styles.greeting, { color: theme.text }]}>{greeting}</Text>
           <Text style={[styles.tagline, { color: theme.textSecondary }]}>{t.tagline}</Text>
         </View>
         <View
@@ -64,7 +79,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
             { backgroundColor: theme.warningSoft, borderColor: `${theme.warning}44` },
           ]}
         >
-          <Text style={styles.streakEmoji}>🔥</Text>
+          <Ionicons name="flame" size={18} color={theme.warning} />
           <Text style={[styles.streakNum, { color: theme.warning }]}>
             {report.currentStreak}
           </Text>
@@ -74,25 +89,36 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
         </View>
       </View>
 
-      {/* Main Check-in Hero Card */}
-      <View
+      {/* Gradient Hero Check-in Card */}
+      <LinearGradient
+        colors={heroGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={[
           styles.heroCard,
-          { backgroundColor: theme.surface, borderColor: theme.border },
+          { borderColor: isDark ? '#323E66' : '#D4DCFF' },
         ]}
       >
         {todayEntry ? (
           <>
             <View style={styles.heroTopRow}>
               <View style={[styles.loggedPill, { backgroundColor: theme.positiveSoft }]}>
+                <Ionicons name="checkmark-circle" size={15} color={theme.positive} />
                 <Text style={[styles.loggedPillText, { color: theme.positive }]}>
-                  ✓ {t.today.todayLogged}
+                  {t.today.todayLogged}
                 </Text>
               </View>
-              <Text style={styles.heroEmoji}>{MOOD_META[todayEntry.mood].emoji}</Text>
+              <View
+                style={[
+                  styles.heroMoodRing,
+                  { borderColor: MOOD_META[todayEntry.mood].color },
+                ]}
+              >
+                <Text style={styles.heroEmoji}>{MOOD_META[todayEntry.mood].emoji}</Text>
+              </View>
             </View>
             <View style={styles.metricsRow}>
-              <View style={[styles.metricBox, { backgroundColor: theme.surfaceSoft }]}>
+              <View style={[styles.metricBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)' }]}>
                 <Text style={[styles.metricLabel, { color: theme.textMuted }]}>
                   {t.today.mood}
                 </Text>
@@ -100,7 +126,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
                   {todayEntry.mood}/5
                 </Text>
               </View>
-              <View style={[styles.metricBox, { backgroundColor: theme.surfaceSoft }]}>
+              <View style={[styles.metricBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)' }]}>
                 <Text style={[styles.metricLabel, { color: theme.textMuted }]}>
                   {t.today.energy}
                 </Text>
@@ -108,7 +134,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
                   {todayEntry.energy}/5
                 </Text>
               </View>
-              <View style={[styles.metricBox, { backgroundColor: theme.surfaceSoft }]}>
+              <View style={[styles.metricBox, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)' }]}>
                 <Text style={[styles.metricLabel, { color: theme.textMuted }]}>
                   {t.today.sleep}
                 </Text>
@@ -125,8 +151,13 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
             ) : null}
             <Pressable
               onPress={() => onOpenCheckIn(todayEntry)}
-              style={[styles.secondaryBtn, { backgroundColor: theme.surfaceSoft }]}
+              style={({ pressed }) => [
+                styles.secondaryBtn,
+                { backgroundColor: isDark ? 'rgba(255,255,255,0.09)' : '#FFFFFF' },
+                pressed && { opacity: 0.8 },
+              ]}
             >
+              <Ionicons name="create-outline" size={16} color={theme.text} />
               <Text style={[styles.secondaryBtnText, { color: theme.text }]}>
                 {t.today.editTodayBtn}
               </Text>
@@ -134,6 +165,12 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
           </>
         ) : (
           <>
+            <View style={styles.heroBadgeRow}>
+              <Ionicons name="sparkles" size={15} color={theme.primary} />
+              <Text style={[styles.heroEyebrow, { color: theme.primary }]}>
+                {settings.language === 'pl' ? 'DZIENNY PULS • 30 SEKUND' : 'DAILY PULSE • 30 SECONDS'}
+              </Text>
+            </View>
             <Text style={[styles.heroTitle, { color: theme.text }]}>
               {t.today.checkInCtaTitle}
             </Text>
@@ -142,13 +179,21 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
             </Text>
             <Pressable
               onPress={() => onOpenCheckIn()}
-              style={[styles.primaryBtn, { backgroundColor: theme.primary }]}
+              style={({ pressed }) => [pressed && { transform: [{ scale: 0.98 }] }]}
             >
-              <Text style={styles.primaryBtnText}>＋ {t.today.checkInBtn}</Text>
+              <LinearGradient
+                colors={['#7C6CFF', '#5647F5']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.primaryBtn}
+              >
+                <Ionicons name="add-circle" size={20} color="#FFFFFF" />
+                <Text style={styles.primaryBtnText}>{t.today.checkInBtn}</Text>
+              </LinearGradient>
             </Pressable>
           </>
         )}
-      </View>
+      </LinearGradient>
 
       {/* 7-Day Snapshot Strip */}
       {entries.length > 0 && (
@@ -159,7 +204,10 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
           ]}
         >
           <View style={styles.cardHeader}>
-            <Text style={[styles.cardTitle, { color: theme.text }]}>{t.today.avg7d}</Text>
+            <View style={styles.titleIconRow}>
+              <Ionicons name="trending-up" size={17} color={theme.accent} />
+              <Text style={[styles.cardTitle, { color: theme.text }]}>{t.today.avg7d}</Text>
+            </View>
             {moodDiff !== null && (
               <View
                 style={[
@@ -172,12 +220,12 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
               >
                 <Text
                   style={{
-                    fontSize: 12,
-                    fontWeight: '700',
+                    fontSize: 11,
+                    fontWeight: '800',
                     color: moodDiff >= 0 ? theme.positive : theme.negative,
                   }}
                 >
-                  {moodDiff >= 0 ? `+${moodDiff}` : moodDiff} vs poprz. tydz.
+                  {moodDiff >= 0 ? `↑ +${moodDiff}` : `↓ ${moodDiff}`}
                 </Text>
               </View>
             )}
@@ -215,18 +263,25 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
       {/* Top Personal Discovery Card */}
       <Pressable
         onPress={onGoToInsights}
-        style={[
+        style={({ pressed }) => [
           styles.discoveryCard,
-          { backgroundColor: theme.surface, borderColor: theme.primary },
+          { backgroundColor: theme.surface, borderColor: theme.border },
+          pressed && { opacity: 0.88 },
         ]}
       >
         <View style={styles.cardHeader}>
-          <Text style={[styles.discoveryBadge, { color: theme.primary }]}>
-            ✨ {t.today.topDiscovery}
-          </Text>
-          <Text style={[styles.linkText, { color: theme.accent }]}>
-            {t.today.seeAllInsights} →
-          </Text>
+          <View style={styles.titleIconRow}>
+            <Ionicons name="sparkles" size={15} color={theme.primary} />
+            <Text style={[styles.discoveryBadge, { color: theme.primary }]}>
+              {t.today.topDiscovery}
+            </Text>
+          </View>
+          <View style={styles.titleIconRow}>
+            <Text style={[styles.linkText, { color: theme.accent }]}>
+              {t.today.seeAllInsights}
+            </Text>
+            <Ionicons name="chevron-forward" size={14} color={theme.accent} />
+          </View>
         </View>
         {highlightCorr ? (
           (() => {
@@ -234,7 +289,14 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
             const isPos = highlightCorr.moodDelta >= 0;
             return (
               <View style={styles.discoveryBody}>
-                <Text style={styles.discoveryEmoji}>{meta.emoji}</Text>
+                <View
+                  style={[
+                    styles.discoveryIconCircle,
+                    { backgroundColor: isPos ? theme.positiveSoft : theme.negativeSoft },
+                  ]}
+                >
+                  <Text style={styles.discoveryEmoji}>{meta.emoji}</Text>
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.discoveryTitle, { color: theme.text }]}>
                     {meta.label}{' '}
@@ -266,45 +328,54 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
         )}
       </Pressable>
 
-      {/* Monthly Review & Global Stats Card */}
+      {/* Gradient Monthly Wrap-Up & Community Banner */}
       <Pressable
         onPress={onOpenMonthlyReview}
-        style={[
-          styles.proBanner,
-          { backgroundColor: theme.primarySoft, borderColor: theme.primary },
-        ]}
+        style={({ pressed }) => [pressed && { transform: [{ scale: 0.985 }] }]}
       >
-        <Text style={{ fontSize: 22 }}>🌍</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.proBannerTitle, { color: theme.primary }]}>
-            {t.today.monthlyBannerTitle}
-            {currentMonthSurvey ? ' ✓' : ''}
-          </Text>
-          <Text style={[styles.proBannerSub, { color: theme.textSecondary }]}>
-            {t.today.monthlyBannerSub} ({monthlyReport.loggedDays}/{monthlyReport.totalDaysTracked})
-          </Text>
-        </View>
-        <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 16 }}>→</Text>
+        <LinearGradient
+          colors={monthlyGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.monthlyBanner}
+        >
+          <View style={styles.monthlyIconWrap}>
+            <Ionicons name="globe-outline" size={22} color="#FFFFFF" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.monthlyTitle}>
+              {t.today.monthlyBannerTitle}
+              {currentMonthSurvey ? ' ✓' : ''}
+            </Text>
+            <Text style={styles.monthlySub}>
+              {t.today.monthlyBannerSub} ({monthlyReport.loggedDays}/
+              {monthlyReport.totalDaysTracked})
+            </Text>
+          </View>
+          <Ionicons name="arrow-forward-circle" size={26} color="rgba(255,255,255,0.9)" />
+        </LinearGradient>
       </Pressable>
 
-      {/* Daily Reminder Quick Status Pill */}
+      {/* Daily Reminder Status Pill */}
       {settings.reminderEnabled && (
         <Pressable
           onPress={onGoToSettings}
-          style={[
-            styles.proBanner,
+          style={({ pressed }) => [
+            styles.reminderPill,
             { backgroundColor: theme.surface, borderColor: theme.border },
+            pressed && { opacity: 0.85 },
           ]}
         >
-          <Text style={{ fontSize: 18 }}>🔔</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.proBannerTitle, { color: theme.text }]}>
-              {t.today.reminderPill} {settings.reminderTime}
-            </Text>
+          <View style={[styles.reminderIconWrap, { backgroundColor: theme.primarySoft }]}>
+            <Ionicons name="notifications" size={16} color={theme.primary} />
           </View>
-          <Text style={{ color: theme.textMuted, fontWeight: '700', fontSize: 13 }}>
-            {t.tabs.settings} →
+          <Text style={[styles.reminderText, { color: theme.text }]}>
+            {t.today.reminderPill}{' '}
+            <Text style={{ color: theme.primary, fontWeight: '800' }}>
+              {settings.reminderTime}
+            </Text>
           </Text>
+          <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
         </Pressable>
       )}
 
@@ -320,15 +391,16 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
               <Pressable
                 key={entry.id}
                 onPress={() => onOpenCheckIn(entry)}
-                style={[
+                style={({ pressed }) => [
                   styles.entryRow,
                   { backgroundColor: theme.surface, borderColor: theme.border },
+                  pressed && { opacity: 0.85 },
                 ]}
               >
                 <View
                   style={[
                     styles.entryMoodCircle,
-                    { backgroundColor: `${moodMeta.color}22` },
+                    { backgroundColor: `${moodMeta.color}22`, borderColor: `${moodMeta.color}55` },
                   ]}
                 >
                   <Text style={{ fontSize: 22 }}>{moodMeta.emoji}</Text>
@@ -359,26 +431,57 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
 
       {/* Privacy Guarantee Pill */}
       <View style={styles.privacyWrap}>
+        <Ionicons name="shield-checkmark" size={14} color={theme.positive} />
         <Text style={[styles.privacyText, { color: theme.textMuted }]}>
-          🔒 {t.today.privacyBadge}
+          {t.today.privacyBadge}
         </Text>
       </View>
     </ScrollView>
   );
 };
 
+const cardShadow = Platform.select({
+  ios: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+  },
+  android: {
+    elevation: 3,
+  },
+});
+
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 20, paddingBottom: 40 },
+  content: { padding: 20, paddingBottom: 42 },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 18,
+    gap: 10,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  brandDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  brandName: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.4,
   },
   greeting: {
-    fontSize: 26,
+    fontSize: 27,
     fontWeight: '800',
+    letterSpacing: -0.4,
   },
   tagline: {
     fontSize: 13,
@@ -393,14 +496,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     gap: 4,
   },
-  streakEmoji: { fontSize: 15 },
   streakNum: { fontSize: 16, fontWeight: '800' },
   streakLabel: { fontSize: 11, fontWeight: '600' },
   heroCard: {
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 20,
     borderWidth: 1,
     marginBottom: 14,
+    ...cardShadow,
+  },
+  heroBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 8,
+  },
+  heroEyebrow: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
   heroTopRow: {
     flexDirection: 'row',
@@ -409,40 +523,59 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   loggedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   loggedPillText: {
     fontSize: 12,
     fontWeight: '700',
   },
-  heroEmoji: { fontSize: 30 },
+  heroMoodRing: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroEmoji: { fontSize: 26 },
   heroTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
+    letterSpacing: -0.3,
   },
   heroSub: {
     fontSize: 14,
     marginTop: 6,
     lineHeight: 20,
-    marginBottom: 16,
+    marginBottom: 18,
   },
   primaryBtn: {
+    flexDirection: 'row',
+    gap: 8,
     paddingVertical: 15,
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   primaryBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '800',
+    letterSpacing: 0.2,
   },
   secondaryBtn: {
-    marginTop: 12,
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 14,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   secondaryBtnText: {
     fontSize: 14,
@@ -455,10 +588,11 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   card: {
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
     borderWidth: 1,
     marginBottom: 14,
+    ...cardShadow,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -466,14 +600,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
+  titleIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   cardTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   deltaPill: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 10,
   },
   metricsRow: {
     flexDirection: 'row',
@@ -481,7 +620,7 @@ const styles = StyleSheet.create({
   },
   metricBox: {
     flex: 1,
-    borderRadius: 14,
+    borderRadius: 15,
     paddingVertical: 12,
     alignItems: 'center',
   },
@@ -491,20 +630,21 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   metricValue: {
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: '800',
   },
   discoveryCard: {
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
-    borderWidth: 1.5,
+    borderWidth: 1,
     marginBottom: 14,
+    ...cardShadow,
   },
   discoveryBadge: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '800',
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.8,
   },
   linkText: {
     fontSize: 12,
@@ -515,8 +655,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
+  discoveryIconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   discoveryEmoji: {
-    fontSize: 30,
+    fontSize: 24,
   },
   discoveryTitle: {
     fontSize: 16,
@@ -527,22 +674,55 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     marginTop: 3,
   },
-  proBanner: {
+  monthlyBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    borderRadius: 18,
+    borderRadius: 22,
+    marginBottom: 14,
+    gap: 12,
+    ...cardShadow,
+  },
+  monthlyIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  monthlyTitle: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  monthlySub: {
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 12,
+    marginTop: 2,
+    lineHeight: 17,
+  },
+  reminderPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 16,
     borderWidth: 1,
     marginBottom: 16,
     gap: 10,
   },
-  proBannerTitle: {
-    fontSize: 15,
-    fontWeight: '800',
+  reminderIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  proBannerSub: {
-    fontSize: 12,
-    marginTop: 2,
+  reminderText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
   },
   recentSection: {
     marginTop: 4,
@@ -556,7 +736,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     marginBottom: 10,
     gap: 12,
@@ -564,7 +744,8 @@ const styles = StyleSheet.create({
   entryMoodCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 15,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -586,7 +767,10 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   privacyWrap: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
     marginTop: 14,
   },
   privacyText: {

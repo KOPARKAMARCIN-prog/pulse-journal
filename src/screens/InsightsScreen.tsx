@@ -1,5 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { CorrelationBar } from '../components/CorrelationBar';
 import { MoodTrendChart } from '../components/MoodTrendChart';
 import { useJournal } from '../context/JournalContext';
@@ -35,17 +37,29 @@ export const InsightsScreen: React.FC<InsightsScreenProps> = ({
       {/* Monthly Review & Global Community CTA */}
       <Pressable
         onPress={onOpenMonthlyReview}
-        style={[
-          styles.card,
-          { backgroundColor: theme.primarySoft, borderColor: theme.primary },
-        ]}
+        style={({ pressed }) => [pressed && { transform: [{ scale: 0.985 }] }]}
       >
-        <Text style={[styles.cardTitle, { color: theme.primary }]}>
-          🌍 {t.today.monthlyBannerTitle} ({monthlyReport.consistencyPct}% {settings.language === 'pl' ? 'regularności' : 'consistency'})
-        </Text>
-        <Text style={[styles.cardSub, { color: theme.textSecondary, marginBottom: 0 }]}>
-          {t.today.monthlyBannerSub} →
-        </Text>
+        <LinearGradient
+          colors={
+            settings.themeMode === 'dark'
+              ? ['#31256A', '#173753']
+              : ['#6355F5', '#0284C7']
+          }
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.card, { borderColor: 'transparent', flexDirection: 'row', alignItems: 'center', gap: 12 }]}
+        >
+          <Ionicons name="globe-outline" size={26} color="#FFFFFF" />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.cardTitle, { color: '#FFFFFF' }]}>
+              {t.today.monthlyBannerTitle} ({monthlyReport.consistencyPct}%)
+            </Text>
+            <Text style={[styles.cardSub, { color: 'rgba(255,255,255,0.85)', marginBottom: 0 }]}>
+              {t.today.monthlyBannerSub}
+            </Text>
+          </View>
+          <Ionicons name="arrow-forward-circle" size={24} color="rgba(255,255,255,0.9)" />
+        </LinearGradient>
       </Pressable>
 
       {entries.length < 5 ? (

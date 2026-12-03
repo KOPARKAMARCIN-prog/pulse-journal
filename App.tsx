@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { MonthlyReviewModal } from './src/components/MonthlyReviewModal';
@@ -18,6 +21,7 @@ import { TodayScreen } from './src/screens/TodayScreen';
 import { JournalEntry } from './src/types/journal';
 
 type TabKey = 'today' | 'insights' | 'history' | 'settings';
+type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const AppShell: React.FC = () => {
   const { isLoading, settings, theme, t } = useJournal();
@@ -41,11 +45,31 @@ const AppShell: React.FC = () => {
     );
   }
 
-  const tabs: Array<{ key: TabKey; icon: string; label: string }> = [
-    { key: 'today', icon: '⚡', label: t.tabs.today },
-    { key: 'insights', icon: '📊', label: t.tabs.insights },
-    { key: 'history', icon: '🗓️', label: t.tabs.history },
-    { key: 'settings', icon: '⚙️', label: t.tabs.settings },
+  const tabs: Array<{
+    key: TabKey;
+    icon: IoniconName;
+    activeIcon: IoniconName;
+    label: string;
+  }> = [
+    { key: 'today', icon: 'pulse-outline', activeIcon: 'pulse', label: t.tabs.today },
+    {
+      key: 'insights',
+      icon: 'stats-chart-outline',
+      activeIcon: 'stats-chart',
+      label: t.tabs.insights,
+    },
+    {
+      key: 'history',
+      icon: 'calendar-outline',
+      activeIcon: 'calendar',
+      label: t.tabs.history,
+    },
+    {
+      key: 'settings',
+      icon: 'settings-outline',
+      activeIcon: 'settings',
+      label: t.tabs.settings,
+    },
   ];
 
   return (
@@ -74,17 +98,27 @@ const AppShell: React.FC = () => {
         {activeTab === 'settings' && <SettingsScreen />}
       </View>
 
-      {/* Floating Quick Check-in Button on non-today tabs */}
+      {/* Floating Quick Check-in Button on Insights & History */}
       {activeTab !== 'today' && activeTab !== 'settings' && (
         <Pressable
           onPress={() => openCheckIn()}
-          style={[styles.fab, { backgroundColor: theme.primary }]}
+          style={({ pressed }) => [
+            styles.fabWrap,
+            pressed && { transform: [{ scale: 0.94 }], opacity: 0.9 },
+          ]}
         >
-          <Text style={styles.fabText}>＋</Text>
+          <LinearGradient
+            colors={['#7C6CFF', '#4F46E5']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.fab}
+          >
+            <Ionicons name="add" size={28} color="#FFFFFF" />
+          </LinearGradient>
         </Pressable>
       )}
 
-      {/* Bottom Tab Bar */}
+      {/* Sleek Bottom Tab Bar */}
       <SafeAreaView
         edges={['bottom']}
         style={[
@@ -101,9 +135,18 @@ const AppShell: React.FC = () => {
                 onPress={() => setActiveTab(tab.key)}
                 style={styles.tabItem}
               >
-                <Text style={[styles.tabIcon, { opacity: active ? 1 : 0.55 }]}>
-                  {tab.icon}
-                </Text>
+                <View
+                  style={[
+                    styles.tabIconPill,
+                    active && { backgroundColor: theme.primarySoft },
+                  ]}
+                >
+                  <Ionicons
+                    name={active ? tab.activeIcon : tab.icon}
+                    size={21}
+                    color={active ? theme.primary : theme.textMuted}
+                  />
+                </View>
                 <Text
                   style={[
                     styles.tabLabel,
@@ -155,26 +198,29 @@ const styles = StyleSheet.create({
   main: {
     flex: 1,
   },
-  fab: {
+  fabWrap: {
     position: 'absolute',
     right: 20,
-    bottom: 84,
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    bottom: 88,
+    borderRadius: 28,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#7C6CFF',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.42,
+        shadowRadius: 12,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
+  },
+  fab: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-  },
-  fabText: {
-    color: '#FFFFFF',
-    fontSize: 28,
-    fontWeight: '600',
-    lineHeight: 30,
   },
   tabBarWrap: {
     borderTopWidth: 1,
@@ -182,19 +228,23 @@ const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
     paddingVertical: 8,
+    paddingHorizontal: 8,
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
-  tabIcon: {
-    fontSize: 20,
+  tabIconPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 14,
   },
   tabLabel: {
     fontSize: 11,
     fontWeight: '700',
     marginTop: 3,
+    letterSpacing: 0.2,
   },
 });

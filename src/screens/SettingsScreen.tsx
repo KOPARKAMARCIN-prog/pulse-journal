@@ -11,6 +11,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useJournal } from '../context/JournalContext';
 import { shiftTimeMinutes } from '../notifications/dailyReminder';
 
@@ -413,19 +415,29 @@ export const SettingsScreen: React.FC = () => {
       <Text style={[styles.sectionLabel, { color: theme.textMuted }]}>
         {t.settings.licenseSection}
       </Text>
-      <View
+      <LinearGradient
+        colors={
+          settings.themeMode === 'dark'
+            ? ['#12382B', '#14263B']
+            : ['#DCFCE7', '#E0F2FE']
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={[
           styles.licenseCard,
-          { backgroundColor: theme.positiveSoft, borderColor: `${theme.positive}55` },
+          { borderColor: `${theme.positive}66` },
         ]}
       >
-        <Text style={[styles.licenseTitle, { color: theme.positive }]}>
-          ✓ {t.settings.licenseTitle}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+          <Ionicons name="shield-checkmark" size={18} color={theme.positive} />
+          <Text style={[styles.licenseTitle, { color: theme.positive, marginBottom: 0 }]}>
+            {t.settings.licenseTitle}
+          </Text>
+        </View>
         <Text style={[styles.licenseDesc, { color: theme.textSecondary }]}>
           {t.settings.licenseDesc}
         </Text>
-      </View>
+      </LinearGradient>
 
       <Text style={[styles.footerNote, { color: theme.textMuted }]}>
         🔒 {t.settings.privacyFooter}
