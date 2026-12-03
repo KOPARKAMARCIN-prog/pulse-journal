@@ -52,6 +52,11 @@ jobs:
                 maven { url GOOGLE_MAVEN_CENTRAL }
                 google()
               }
+              configurations.all {
+                resolutionStrategy {
+                  force 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25'
+                }
+              }
             }
             repositories {
               maven { url GOOGLE_MAVEN_CENTRAL }
@@ -70,6 +75,11 @@ jobs:
         run: |
           npx expo prebuild --platform android --clean --non-interactive
           echo "android.kotlinVersion=1.9.25" >> android/gradle.properties
+          echo "kotlinVersion=1.9.25" >> android/gradle.properties
+          sed -i "s/org.jetbrains.kotlin:kotlin-gradle-plugin')/org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25')/g" android/build.gradle
+          sed -i 's/org.jetbrains.kotlin:kotlin-gradle-plugin")/org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25")/g' android/build.gradle
+          sed -i 's/1\.9\.24/1.9.25/g' android/build.gradle
+          grep -i kotlin android/build.gradle || true
 
       - name: Build standalone signed Release APK
         working-directory: android
