@@ -6,6 +6,10 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: build-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -30,6 +34,32 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Configure Google Maven Central mirror (avoid 429 rate limits)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def GOOGLE_MAVEN_CENTRAL = "https://maven-central.storage-download.googleapis.com/maven2/"
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              maven { url GOOGLE_MAVEN_CENTRAL }
+              google()
+              gradlePluginPortal()
+            }
+          }
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url GOOGLE_MAVEN_CENTRAL }
+                google()
+              }
+            }
+            repositories {
+              maven { url GOOGLE_MAVEN_CENTRAL }
+              google()
+            }
+          }
+          EOF
+
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
@@ -45,7 +75,15 @@ jobs:
           ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --max-workers=2
+          for attempt in 1 2 3; do
+            echo "=== Gradle build attempt $attempt ==="
+            if ./gradlew assembleRelease --no-daemon --max-workers=2; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed, retrying in 15s..."
+            sleep 15
+          done
+          exit 1
 
       - name: Prepare PulseJournal.apk
         run: |
