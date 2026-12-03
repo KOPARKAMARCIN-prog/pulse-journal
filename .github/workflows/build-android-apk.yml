@@ -1,0 +1,79 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build PulseJournal.apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install npm dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Generate native Android project (Expo Prebuild)
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Build standalone signed Release APK
+        working-directory: android
+        env:
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --max-workers=2
+
+      - name: Prepare PulseJournal.apk
+        run: |
+          APK_PATH=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "Found APK: $APK_PATH"
+          cp "$APK_PATH" PulseJournal.apk
+          ls -lh PulseJournal.apk
+
+      - name: Upload APK as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulseJournal-APK
+          path: PulseJournal.apk
+
+      - name: Publish PulseJournal.apk to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: PulseJournal (Android APK)
+          body: |
+            Najnowsza skompilowana wersja **PulseJournal** na Androida.
+
+            ### Jak zainstalować na telefonie?
+            1. Pobierz plik **PulseJournal.apk** poniżej.
+            2. Otwórz pobrany plik na telefonie z Androidem.
+            3. Jeśli telefon poprosi, zezwól na instalację aplikacji z tego źródła (przeglądarki).
+          draft: false
+          prerelease: false
+          make_latest: true
+          files: |
+            PulseJournal.apk
