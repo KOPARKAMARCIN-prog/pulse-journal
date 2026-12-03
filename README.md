@@ -11,6 +11,8 @@
   - **Idealne okno snu + korelacja Pearsona (r):** Pokazuje, przy jakiej liczbie godzin snu użytkownik czuje się najlepiej.
   - **Rytm tygodnia (Pn–Nd)** oraz **Kalendarz nastroju (Heatmap)**.
 - **Codzienne powiadomienia o wybranej porze (`expo-notifications`):** Użytkownik włącza i ustawia dokładną godzinę codziennego przypomnienia o wpisie (wraz z przyciskiem powiadomienia testowego).
+- **Codzienne zczytywanie wyników do bazy danych (w tym dni pominiętych):** Moduł `src/services/cloudDatabase.ts` automatycznie buduje ciągły 30-dniowy rejestr (`logged` oraz `missed`) i synchronizuje go z bazą **Firebase Firestore** (darmowy plan Spark wystarcza na tysiące użytkowników) lub działa lokalnie w trybie offline.
+- **Raport i ankieta końca miesiąca + Statystyki globalne (`MonthlyReviewModal.tsx`):** Pod koniec miesiąca (i na żądanie w dowolnej chwili) użytkownik przegląda swoje zmiany z 30 dni, wypełnia 4-punktową ankietę refleksyjną oraz porównuje swoje wyniki ze statystykami globalnymi całej społeczności (średni nastrój, poprawa nastroju w miesiącu, sen, regularność, percentyl oraz Top globalne nawyki).
 - **Model biznesowy „Kupujesz raz — masz na zawsze” (np. 4,99 zł w Google Play):**
   - Brak abonamentów, brak reklam, brak ekranów paywall — wszystkie zaawansowane funkcje są odblokowane od razu po zakupie.
   - Aplikacja płatna w Google Play automatycznie przypisuje licencję do konta Google użytkownika na stałe (bez kosztów serwerów i własnego backendu).

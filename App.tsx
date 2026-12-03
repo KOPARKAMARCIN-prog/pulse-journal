@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { MonthlyReviewModal } from './src/components/MonthlyReviewModal';
 import { QuickCheckInModal } from './src/components/QuickCheckInModal';
 import { JournalProvider, useJournal } from './src/context/JournalContext';
 import { HistoryScreen } from './src/screens/HistoryScreen';
@@ -22,6 +23,7 @@ const AppShell: React.FC = () => {
   const { isLoading, settings, theme, t } = useJournal();
   const [activeTab, setActiveTab] = useState<TabKey>('today');
   const [checkInVisible, setCheckInVisible] = useState(false);
+  const [monthlyVisible, setMonthlyVisible] = useState(false);
   const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null);
   const [targetDate, setTargetDate] = useState<string | undefined>(undefined);
 
@@ -60,9 +62,12 @@ const AppShell: React.FC = () => {
             onOpenCheckIn={(e) => openCheckIn(e)}
             onGoToInsights={() => setActiveTab('insights')}
             onGoToSettings={() => setActiveTab('settings')}
+            onOpenMonthlyReview={() => setMonthlyVisible(true)}
           />
         )}
-        {activeTab === 'insights' && <InsightsScreen />}
+        {activeTab === 'insights' && (
+          <InsightsScreen onOpenMonthlyReview={() => setMonthlyVisible(true)} />
+        )}
         {activeTab === 'history' && (
           <HistoryScreen onOpenCheckIn={(e, d) => openCheckIn(e, d)} />
         )}
@@ -113,12 +118,16 @@ const AppShell: React.FC = () => {
         </View>
       </SafeAreaView>
 
-      {/* Modal */}
+      {/* Modals */}
       <QuickCheckInModal
         visible={checkInVisible}
         editingEntry={editingEntry}
         targetDate={targetDate}
         onClose={() => setCheckInVisible(false)}
+      />
+      <MonthlyReviewModal
+        visible={monthlyVisible}
+        onClose={() => setMonthlyVisible(false)}
       />
     </SafeAreaView>
   );

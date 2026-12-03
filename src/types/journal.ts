@@ -36,6 +36,62 @@ export interface AppSettings {
   hasSeenOnboarding: boolean;
   reminderEnabled: boolean;
   reminderTime: string;
+  cloudSyncEnabled: boolean;
+}
+
+export interface DailySyncRecord {
+  /** YYYY-MM-DD */
+  date: string;
+  /** 'logged' if user made an entry, 'missed' if day was skipped */
+  status: 'logged' | 'missed';
+  mood: MoodLevel | null;
+  energy: EnergyLevel | null;
+  sleepHours: number | null;
+  habitIds: string[];
+  syncedAt: number;
+}
+
+export interface MonthlySurveyResponse {
+  /** YYYY-MM */
+  monthKey: string;
+  submittedAt: number;
+  overallRating: MoodLevel;
+  biggestWinId: string;
+  nextMonthGoalId: string;
+  reflectionNote: string;
+}
+
+export interface GlobalCommunityStats {
+  monthKey: string;
+  activeUsersCount: number;
+  avgMood: number;
+  avgMoodMonthlyChange: number;
+  avgEnergy: number;
+  avgSleepHours: number;
+  avgConsistencyPct: number;
+  topGlobalBoosters: Array<{ habitId: string; avgDelta: number }>;
+  topGlobalDrains: Array<{ habitId: string; avgDelta: number }>;
+  source: 'cloud' | 'local_benchmark';
+}
+
+export interface MonthlySummaryReport {
+  monthKey: string;
+  totalDaysTracked: number;
+  loggedDays: number;
+  missedDays: number;
+  consistencyPct: number;
+  avgMood: number;
+  avgEnergy: number;
+  avgSleep: number;
+  /** Mood change: last third of month minus first third of month */
+  moodProgressDelta: number | null;
+  energyProgressDelta: number | null;
+  sleepProgressDelta: number | null;
+  bestDay: JournalEntry | null;
+  hardestDay: JournalEntry | null;
+  mostFrequentHabitId: string | null;
+  dailyTimeline: DailySyncRecord[];
+  percentileVsGlobal: number;
 }
 
 export type ConfidenceLevel = 'high' | 'medium' | 'low';

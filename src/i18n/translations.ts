@@ -32,6 +32,9 @@ export const TRANSLATIONS = {
       recentEntries: 'Ostatnie wpisy',
       privacyBadge: '100% prywatne • Dane tylko na Twoim urządzeniu',
       reminderPill: 'Codzienne przypomnienie o',
+      monthlyBannerTitle: 'Raport i ankieta miesiąca',
+      monthlyBannerSub: 'Zobacz zmiany z 30 dni, wypełnij ankietę i porównaj się ze społecznością.',
+      monthlyBannerCta: 'Otwórz raport',
     },
     checkIn: {
       title: 'Szybki wpis (30 sek.)',
@@ -194,6 +197,9 @@ export const TRANSLATIONS = {
       recentEntries: 'Recent entries',
       privacyBadge: '100% private • Data never leaves your device',
       reminderPill: 'Daily reminder at',
+      monthlyBannerTitle: 'Monthly Report & Survey',
+      monthlyBannerSub: 'Review your 30-day changes, complete the survey & see global stats.',
+      monthlyBannerCta: 'Open report',
     },
     checkIn: {
       title: 'Quick Check-in (30s)',

@@ -26,6 +26,8 @@ export const SettingsScreen: React.FC = () => {
     updateSettings,
     configureReminder,
     triggerTestReminder,
+    runDailyDatabaseSync,
+    dailySyncLog,
     addCustomHabit,
     removeCustomHabit,
     loadDemoDataset,
@@ -349,6 +351,38 @@ export const SettingsScreen: React.FC = () => {
         {t.settings.dataSection}
       </Text>
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={[styles.row, { borderBottomColor: theme.border, borderBottomWidth: 1 }]}>
+          <View style={{ flex: 1, paddingRight: 10 }}>
+            <Text style={[styles.rowTitle, { color: theme.text }]}>
+              ☁️ {settings.language === 'pl' ? 'Codzienna synchronizacja z bazą' : 'Daily database sync'}
+            </Text>
+            <Text style={[styles.rowSub, { color: theme.textMuted }]}>
+              {settings.language === 'pl'
+                ? `Zapisano ${dailySyncLog.length} dni (w tym pominięte) dla raportów i statystyk globalnych`
+                : `Recorded ${dailySyncLog.length} days (including missed) for monthly & global stats`}
+            </Text>
+          </View>
+          <Switch
+            value={settings.cloudSyncEnabled}
+            onValueChange={(v) => updateSettings({ cloudSyncEnabled: v })}
+            trackColor={{ false: theme.border, true: theme.primary }}
+          />
+        </View>
+        <Pressable
+          onPress={async () => {
+            const res = await runDailyDatabaseSync();
+            flashStatus(
+              settings.language === 'pl'
+                ? `Zsynchronizowano ${res.syncedCount} rekordów dziennych (${res.mode === 'cloud' ? 'Chmura' : 'Lokalnie'})`
+                : `Synced ${res.syncedCount} daily records (${res.mode === 'cloud' ? 'Cloud' : 'Local'})`
+            );
+          }}
+          style={[styles.actionRow, { borderBottomColor: theme.border, borderBottomWidth: 1 }]}
+        >
+          <Text style={[styles.actionRowText, { color: theme.primary }]}>
+            🔄 {settings.language === 'pl' ? 'Zsynchronizuj wyniki teraz' : 'Sync daily results now'}
+          </Text>
+        </Pressable>
         <Pressable
           onPress={handleExport}
           style={[styles.actionRow, { borderBottomColor: theme.border, borderBottomWidth: 1 }]}

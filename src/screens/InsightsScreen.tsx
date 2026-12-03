@@ -1,11 +1,17 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CorrelationBar } from '../components/CorrelationBar';
 import { MoodTrendChart } from '../components/MoodTrendChart';
 import { useJournal } from '../context/JournalContext';
 
-export const InsightsScreen: React.FC = () => {
-  const { entries, settings, theme, t, report, getHabitLabel } = useJournal();
+interface InsightsScreenProps {
+  onOpenMonthlyReview: () => void;
+}
+
+export const InsightsScreen: React.FC<InsightsScreenProps> = ({
+  onOpenMonthlyReview,
+}) => {
+  const { entries, settings, theme, t, report, monthlyReport, getHabitLabel } = useJournal();
 
   const pearsonText = (() => {
     const r = report.sleepMoodPearsonR;
@@ -25,6 +31,22 @@ export const InsightsScreen: React.FC = () => {
       <Text style={[styles.screenSub, { color: theme.textSecondary }]}>
         {t.insights.subtitle}
       </Text>
+
+      {/* Monthly Review & Global Community CTA */}
+      <Pressable
+        onPress={onOpenMonthlyReview}
+        style={[
+          styles.card,
+          { backgroundColor: theme.primarySoft, borderColor: theme.primary },
+        ]}
+      >
+        <Text style={[styles.cardTitle, { color: theme.primary }]}>
+          🌍 {t.today.monthlyBannerTitle} ({monthlyReport.consistencyPct}% {settings.language === 'pl' ? 'regularności' : 'consistency'})
+        </Text>
+        <Text style={[styles.cardSub, { color: theme.textSecondary, marginBottom: 0 }]}>
+          {t.today.monthlyBannerSub} →
+        </Text>
+      </Pressable>
 
       {entries.length < 5 ? (
         <View

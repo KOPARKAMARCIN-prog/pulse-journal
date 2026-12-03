@@ -8,14 +8,26 @@ interface TodayScreenProps {
   onOpenCheckIn: (entry?: JournalEntry) => void;
   onGoToInsights: () => void;
   onGoToSettings: () => void;
+  onOpenMonthlyReview: () => void;
 }
 
 export const TodayScreen: React.FC<TodayScreenProps> = ({
   onOpenCheckIn,
   onGoToInsights,
   onGoToSettings,
+  onOpenMonthlyReview,
 }) => {
-  const { entries, settings, theme, t, report, todayEntry, getHabitLabel } = useJournal();
+  const {
+    entries,
+    settings,
+    theme,
+    t,
+    report,
+    todayEntry,
+    monthlyReport,
+    currentMonthSurvey,
+    getHabitLabel,
+  } = useJournal();
 
   const hour = new Date().getHours();
   const greeting =
@@ -252,6 +264,27 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
             {t.today.noDiscoveryYet}
           </Text>
         )}
+      </Pressable>
+
+      {/* Monthly Review & Global Stats Card */}
+      <Pressable
+        onPress={onOpenMonthlyReview}
+        style={[
+          styles.proBanner,
+          { backgroundColor: theme.primarySoft, borderColor: theme.primary },
+        ]}
+      >
+        <Text style={{ fontSize: 22 }}>🌍</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.proBannerTitle, { color: theme.primary }]}>
+            {t.today.monthlyBannerTitle}
+            {currentMonthSurvey ? ' ✓' : ''}
+          </Text>
+          <Text style={[styles.proBannerSub, { color: theme.textSecondary }]}>
+            {t.today.monthlyBannerSub} ({monthlyReport.loggedDays}/{monthlyReport.totalDaysTracked})
+          </Text>
+        </View>
+        <Text style={{ color: theme.primary, fontWeight: '800', fontSize: 16 }}>→</Text>
       </Pressable>
 
       {/* Daily Reminder Quick Status Pill */}
